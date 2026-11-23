@@ -918,7 +918,7 @@
           <h2 class="card-title">📊 Dashboard แผนก e-commerce</h2>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <select id="ecomDashDept" class="form-select" style="padding:8px 12px;" onchange="loadEcomDashboard()"></select>
-            <input type="month" id="ecomDashMonth" class="form-input" style="padding:8px 12px;" onchange="loadEcomDashboard()">
+            <input type="date" id="ecomDashDate" class="form-input" style="padding:8px 12px;" onchange="loadEcomDashboard()">
             <button class="btn btn-outline btn-sm" onclick="loadEcomDashboard()">🔄 โหลด</button>
           </div>
         </div>
@@ -926,9 +926,9 @@
 
         <!-- KPI cards -->
         <div class="stats-grid" style="margin-bottom:18px;">
-          <div class="stat-card"><div class="stat-value" id="ecomStatSales">0</div><div class="stat-label">💰 ยอดขายรวมเดือนนี้</div></div>
-          <div class="stat-card"><div class="stat-value" id="ecomStatAds">0</div><div class="stat-label">📣 ค่าโฆษณารวมเดือนนี้</div></div>
-          <div class="stat-card"><div class="stat-value" id="ecomStatCustomers">0</div><div class="stat-label">👥 จำนวนลูกค้ารวมเดือนนี้</div></div>
+          <div class="stat-card"><div class="stat-value" id="ecomStatSales">0</div><div class="stat-label">💰 ยอดขาย (วันที่เลือก)</div></div>
+          <div class="stat-card"><div class="stat-value" id="ecomStatAds">0</div><div class="stat-label">📣 ค่าโฆษณา (วันที่เลือก)</div></div>
+          <div class="stat-card"><div class="stat-value" id="ecomStatCustomers">0</div><div class="stat-label">👥 จำนวนลูกค้า (วันที่เลือก)</div></div>
           <div class="stat-card"><div class="stat-value" id="ecomStatCpa">0</div><div class="stat-label">🎯 ต้นทุนโฆษณา/ลูกค้า (บาท)</div></div>
         </div>
       </div>
@@ -1298,7 +1298,8 @@
       const groups = [
         { ids: ['itDate','itBranch','itEmployee','itSalesFacebook','itSalesShopee','itSalesLazada','itSalesLineOA','itAdsFacebook','itAdsShopee','itAdsLazada','itNetProfit'], submit: submitItSales },
         { ids: ['itDailyDate','itDailyBranch','itSalesToday','itCostToday'], submit: submitItDaily },
-        { ids: ['liveDate','liveSeller','liveSales','liveCost','liveAds'], submit: submitLive }
+        { ids: ['liveDate','liveSeller','liveSales','liveCost','liveAds'], submit: submitLive },
+        { ids: ['ecomDate','ecomDept','ecomSales','ecomAds','ecomCustomers'], submit: submitEcom }
       ];
       groups.forEach(g => {
         g.ids.forEach((id, i) => {
@@ -1318,7 +1319,7 @@
 
     function setDefaultDates() {
       const t = todayStr();
-      ['itDate','itDailyDate','itFilterDate','itCheckDate','liveDate','liveFilterDate','ctDate','ctDailyDate','ctFilterDate','ctCheckDate'].forEach(id => {
+      ['itDate','itDailyDate','itFilterDate','itCheckDate','liveDate','liveFilterDate','ctDate','ctDailyDate','ctFilterDate','ctCheckDate','ecomDate','ecomDashDate'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = t;
       });
     }
@@ -3932,9 +3933,10 @@
       if (dashSel && dashSel.options.length === 0) {
         ECOM_DEPTS.forEach((d,i) => { const o=document.createElement('option'); o.value=d; o.textContent=d; if(i===0)o.selected=true; dashSel.appendChild(o); });
       }
-      // default month pickers
+      // default month pickers + dashboard date (today)
       const mm = todayStr().slice(0,7);
-      ['ecomInputMonth','ecomDashMonth','ecomSumMonth'].forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=mm; });
+      ['ecomInputMonth','ecomSumMonth'].forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=mm; });
+      const dd = document.getElementById('ecomDashDate'); if (dd && !dd.value) dd.value = todayStr();
       if (!ecomInited) { ecomInited = true; loadEcomInputTable(); }
     }
 
@@ -4044,83 +4046,74 @@
     }
 
     // ---- Dashboard (one department, daily series) ----
+    // Dashboard shows ONE selected date (default = today). Pick a past date to view history.
     async function loadEcomDashboard() {
       const deptEl = document.getElementById('ecomDashDept');
-      const mEl = document.getElementById('ecomDashMonth');
+      const dEl = document.getElementById('ecomDashDate');
       if (!deptEl || !deptEl.value) { if(deptEl && deptEl.options.length) deptEl.selectedIndex=0; }
-      if (!mEl.value) mEl.value = todayStr().slice(0,7);
-      const dept = deptEl.value, month = mEl.value;
+      if (!dEl.value) dEl.value = todayStr();
+      const dept = deptEl.value, date = dEl.value;
       try {
-        const snap = await db.collection('ecom_sales')
-          .where('date','>=', month+'-01').where('date','<=', month+'-31').get();
-        const byDay = {};
-        snap.forEach(d=>{ const x=d.data(); if(x.date.slice(0,7)!==month || x.dept!==dept) return;
-          const day = parseInt(x.date.slice(8,10),10);
-          if(!byDay[day]) byDay[day]={ sales:0, ads:0, customers:0 };
-          byDay[day].sales += x.salesToday||0; byDay[day].ads += x.adsToday||0; byDay[day].customers += x.customersToday||0;
+        // fetch only the selected date's records for this department
+        const snap = await db.collection('ecom_sales').where('date','==', date).get();
+        let sales=0, ads=0, cust=0, hasRec=false;
+        snap.forEach(d=>{ const x=d.data(); if(x.dept!==dept) return;
+          sales += x.salesToday||0; ads += x.adsToday||0; cust += x.customersToday||0; hasRec=true;
         });
-        const [y,m] = month.split('-').map(Number);
-        const daysInMonth = new Date(y,m,0).getDate();
-        const labels=[], salesArr=[], adsArr=[], custArr=[];
-        for(let d=1; d<=daysInMonth; d++){
-          labels.push(String(d));
-          salesArr.push(byDay[d]?byDay[d].sales:0);
-          adsArr.push(byDay[d]?byDay[d].ads:0);
-          custArr.push(byDay[d]?byDay[d].customers:0);
-        }
-        const totSales = salesArr.reduce((s,v)=>s+v,0);
-        const totAds = adsArr.reduce((s,v)=>s+v,0);
-        const totCust = custArr.reduce((s,v)=>s+v,0);
-        const cpa = totCust>0 ? totAds/totCust : 0;
-        document.getElementById('ecomStatSales').textContent = fmt(totSales);
-        document.getElementById('ecomStatAds').textContent = fmt(totAds);
-        document.getElementById('ecomStatCustomers').textContent = fmt(totCust);
+        const cpa = cust>0 ? ads/cust : 0;
+        document.getElementById('ecomStatSales').textContent = fmt(sales);
+        document.getElementById('ecomStatAds').textContent = fmt(ads);
+        document.getElementById('ecomStatCustomers').textContent = fmt(cust);
         document.getElementById('ecomStatCpa').textContent = fmt(cpa);
 
-        const hasData = (totSales+totAds+totCust) > 0;
         const warn = document.getElementById('ecomNoDataWarn');
-        warn.style.display = hasData ? 'none' : 'block';
-        warn.textContent = hasData ? '' : '⚠️ ยังไม่มีข้อมูลของแผนก "'+dept+'" ในเดือนนี้';
+        warn.style.display = hasRec ? 'none' : 'block';
+        warn.textContent = hasRec ? '' : '⚠️ ยังไม่มีการกรอกยอดของแผนก "'+dept+'" ในวันที่ ' + thaiFullDate(date);
 
-        const my = thaiMonthYear(month+'-01');
-        document.getElementById('ecomChartTitle').textContent = 'แผนก ' + dept + ' — ยอดขาย / ค่าโฆษณา / ลูกค้า รายวัน · ' + my;
-        renderEcomSalesAdsChart(labels, salesArr, adsArr);
-        renderEcomCustomersChart(labels, custArr);
+        const fd = thaiFullDate(date);
+        document.getElementById('ecomChartTitle').textContent = 'แผนก ' + dept + ' — ยอดขาย / ค่าโฆษณา / ลูกค้า · ' + fd;
+        renderEcomSalesAdsChart(sales, ads);
+        renderEcomCustomersChart(cust);
       } catch(err){ console.error(err); showToast('โหลด Dashboard แผนกผิดพลาด', 'error'); }
     }
 
-    function renderEcomSalesAdsChart(labels, salesArr, adsArr) {
+    // full Thai date like "23 พ.ย. 2569"
+    function thaiFullDate(dateStr) {
+      const d = parseInt(dateStr.slice(8,10),10);
+      return d + ' ' + thaiMonthYear(dateStr);
+    }
+
+    function renderEcomSalesAdsChart(sales, ads) {
       const ctx = document.getElementById('ecomSalesAdsChart').getContext('2d');
       if (ecomCharts.salesAds) ecomCharts.salesAds.destroy();
       ecomCharts.salesAds = new Chart(ctx, {
         type:'bar',
-        data:{ labels, datasets:[
-          { label:'ยอดขาย', data:salesArr, backgroundColor:'#f59e0b', borderRadius:3, yAxisID:'y' },
-          { label:'ค่าโฆษณา', data:adsArr, backgroundColor:'#ef4444', borderRadius:3, yAxisID:'y' }
+        data:{ labels:['ยอดขาย','ค่าโฆษณา'], datasets:[
+          { label:'บาท', data:[sales, ads], backgroundColor:['#f59e0b','#ef4444'], borderRadius:6, maxBarThickness:140 }
         ]},
         options:{ responsive:true, maintainAspectRatio:false,
-          layout:{ padding:{ top:24 } },
-          plugins:{ legend:{ position:'top', labels:{ usePointStyle:true, padding:14, font:{family:'Kanit',size:12} } },
-            datalabels:{ display:false } },
-          scales:{ x:{ title:{display:true,text:'วันที่',font:{family:'Kanit',size:11}}, grid:{display:false}, ticks:{font:{family:'Kanit',size:10}} },
-            y:{ ...headroom(salesArr.concat(adsArr),0.18), ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:10}}, grid:{color:'#eee'} } }
+          layout:{ padding:{ top:28 } },
+          plugins:{ legend:{ display:false },
+            datalabels:{ anchor:'end', align:'top', formatter:v=>v!==0?fmt(v):'', font:{family:'Kanit',weight:'bold',size:14}, color:'#333' } },
+          scales:{ x:{ grid:{display:false}, ticks:{font:{family:'Kanit',size:13}} },
+            y:{ ...headroom([sales,ads],0.22), beginAtZero:true, ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:11}}, grid:{color:'#eee'} } }
         }
       });
     }
-    function renderEcomCustomersChart(labels, custArr) {
+    function renderEcomCustomersChart(cust) {
       const ctx = document.getElementById('ecomCustomersChart').getContext('2d');
       if (ecomCharts.customers) ecomCharts.customers.destroy();
       ecomCharts.customers = new Chart(ctx, {
-        type:'line',
-        data:{ labels, datasets:[
-          { label:'จำนวนลูกค้า (คน)', data:custArr, borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,0.12)', fill:true, tension:0.3, pointRadius:3, pointBackgroundColor:'#2563eb' }
+        type:'bar',
+        data:{ labels:['จำนวนลูกค้า'], datasets:[
+          { label:'คน', data:[cust], backgroundColor:'#2563eb', borderRadius:6, maxBarThickness:140 }
         ]},
         options:{ responsive:true, maintainAspectRatio:false,
-          layout:{ padding:{ top:20 } },
-          plugins:{ legend:{ position:'top', labels:{ usePointStyle:true, padding:14, font:{family:'Kanit',size:12} } },
-            datalabels:{ display:false } },
-          scales:{ x:{ title:{display:true,text:'วันที่',font:{family:'Kanit',size:11}}, grid:{display:false}, ticks:{font:{family:'Kanit',size:10}} },
-            y:{ beginAtZero:true, ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:10}}, grid:{color:'#eee'} } }
+          layout:{ padding:{ top:28 } },
+          plugins:{ legend:{ display:false },
+            datalabels:{ anchor:'end', align:'top', formatter:v=>v!==0?fmt(v)+' คน':'', font:{family:'Kanit',weight:'bold',size:14}, color:'#333' } },
+          scales:{ x:{ grid:{display:false}, ticks:{font:{family:'Kanit',size:13}} },
+            y:{ ...headroom([cust],0.22), beginAtZero:true, ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:11}}, grid:{color:'#eee'} } }
         }
       });
     }
