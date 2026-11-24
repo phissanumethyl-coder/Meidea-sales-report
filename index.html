@@ -940,7 +940,6 @@
           <div class="no-capture"><button class="btn btn-primary btn-sm" onclick="saveNode('ecomChartCard','ecom_dashboard')">📷 บันทึกรูปกราฟ</button></div>
         </div>
         <div class="main-chart-wrapper"><canvas id="ecomSalesAdsChart"></canvas></div>
-        <div class="medium-chart-wrapper" style="margin-top:18px;"><canvas id="ecomCustomersChart"></canvas></div>
       </div>
     </div>
 
@@ -4072,8 +4071,7 @@
 
         const fd = thaiFullDate(date);
         document.getElementById('ecomChartTitle').textContent = 'แผนก ' + dept + ' — ยอดขาย / ค่าโฆษณา / ลูกค้า · ' + fd;
-        renderEcomSalesAdsChart(sales, ads);
-        renderEcomCustomersChart(cust);
+        renderEcomDayChart(sales, ads, cust);
       } catch(err){ console.error(err); showToast('โหลด Dashboard แผนกผิดพลาด', 'error'); }
     }
 
@@ -4083,37 +4081,33 @@
       return d + ' ' + thaiMonthYear(dateStr);
     }
 
-    function renderEcomSalesAdsChart(sales, ads) {
+    // all 3 bars in one frame. ยอดขาย+ค่าโฆษณา use the left axis (บาท);
+    // จำนวนลูกค้า uses a right axis (คน) because its scale is much smaller.
+    function renderEcomDayChart(sales, ads, cust) {
       const ctx = document.getElementById('ecomSalesAdsChart').getContext('2d');
       if (ecomCharts.salesAds) ecomCharts.salesAds.destroy();
+      if (ecomCharts.customers) { ecomCharts.customers.destroy(); ecomCharts.customers = null; }
       ecomCharts.salesAds = new Chart(ctx, {
         type:'bar',
-        data:{ labels:['ยอดขาย','ค่าโฆษณา'], datasets:[
-          { label:'บาท', data:[sales, ads], backgroundColor:['#f59e0b','#ef4444'], borderRadius:6, maxBarThickness:140 }
+        data:{ labels:['ยอดขาย','ค่าโฆษณา','จำนวนลูกค้า'], datasets:[
+          { data:[sales, ads, null], backgroundColor:['#f59e0b','#ef4444'], borderRadius:6, maxBarThickness:120, yAxisID:'y',
+            datalabels:{ anchor:'end', align:'top', formatter:v=>(v!==null&&v!==0)?fmt(v)+' ฿':'', font:{family:'Kanit',weight:'bold',size:14}, color:'#333' } },
+          { data:[null, null, cust], backgroundColor:['#2563eb'], borderRadius:6, maxBarThickness:120, yAxisID:'yCust',
+            datalabels:{ anchor:'end', align:'top', formatter:v=>(v!==null&&v!==0)?fmt(v)+' คน':'', font:{family:'Kanit',weight:'bold',size:14}, color:'#1d4ed8' } }
         ]},
         options:{ responsive:true, maintainAspectRatio:false,
-          layout:{ padding:{ top:28 } },
+          layout:{ padding:{ top:30 } },
           plugins:{ legend:{ display:false },
-            datalabels:{ anchor:'end', align:'top', formatter:v=>v!==0?fmt(v):'', font:{family:'Kanit',weight:'bold',size:14}, color:'#333' } },
-          scales:{ x:{ grid:{display:false}, ticks:{font:{family:'Kanit',size:13}} },
-            y:{ ...headroom([sales,ads],0.22), beginAtZero:true, ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:11}}, grid:{color:'#eee'} } }
-        }
-      });
-    }
-    function renderEcomCustomersChart(cust) {
-      const ctx = document.getElementById('ecomCustomersChart').getContext('2d');
-      if (ecomCharts.customers) ecomCharts.customers.destroy();
-      ecomCharts.customers = new Chart(ctx, {
-        type:'bar',
-        data:{ labels:['จำนวนลูกค้า'], datasets:[
-          { label:'คน', data:[cust], backgroundColor:'#2563eb', borderRadius:6, maxBarThickness:140 }
-        ]},
-        options:{ responsive:true, maintainAspectRatio:false,
-          layout:{ padding:{ top:28 } },
-          plugins:{ legend:{ display:false },
-            datalabels:{ anchor:'end', align:'top', formatter:v=>v!==0?fmt(v)+' คน':'', font:{family:'Kanit',weight:'bold',size:14}, color:'#333' } },
-          scales:{ x:{ grid:{display:false}, ticks:{font:{family:'Kanit',size:13}} },
-            y:{ ...headroom([cust],0.22), beginAtZero:true, ticks:{callback:v=>fmt(v),font:{family:'Kanit',size:11}}, grid:{color:'#eee'} } }
+            tooltip:{ callbacks:{ label:(c)=>{ const i=c.dataIndex; const u=i===2?' คน':' บาท'; return fmt(c.parsed.y)+u; } } } },
+          scales:{
+            x:{ grid:{display:false}, ticks:{font:{family:'Kanit',size:13}} },
+            y:{ ...headroom([sales,ads],0.22), beginAtZero:true, position:'left',
+              title:{ display:true, text:'บาท', font:{family:'Kanit',size:11} },
+              ticks:{ callback:v=>fmt(v), font:{family:'Kanit',size:10} }, grid:{color:'#eee'} },
+            yCust:{ ...headroom([cust],0.22), beginAtZero:true, position:'right',
+              title:{ display:true, text:'คน', font:{family:'Kanit',size:11} },
+              ticks:{ callback:v=>fmt(v), font:{family:'Kanit',size:10} }, grid:{drawOnChartArea:false} }
+          }
         }
       });
     }
