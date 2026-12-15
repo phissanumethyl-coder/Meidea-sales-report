@@ -306,6 +306,23 @@
     .comm-fee-badge { background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(6,182,212,0.08)); border:1px solid rgba(56,189,248,0.3); border-radius:var(--rs); padding:14px 18px; margin:12px 0; display:flex; justify-content:space-between; align-items:center; }
     .comm-fee-badge .lbl { font-size:13px; color:var(--muted); }
     .comm-fee-badge .amt { font-size:22px; font-weight:800; color:var(--blue); }
+    /* everyone commission table */
+    #commModal.wide .modal-bx { width:980px; }
+    .cq-sum { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .cq-sum .cq-s { background:var(--tertiary); border:1px solid var(--border); border-radius:11px; padding:11px 14px; text-align:center; }
+    .cq-sum .cq-s .v { font-size:19px; font-weight:800; color:var(--blue); }
+    .cq-sum .cq-s .l { font-size:11.5px; color:var(--muted); margin-top:2px; }
+    .cq-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .cq-table th, .cq-table td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; }
+    .cq-table th { background:var(--tertiary); color:var(--muted); font-weight:600; font-size:12px; position:sticky; top:0; z-index:1; }
+    .cq-table th.l, .cq-table td.l { text-align:left; }
+    .cq-table tbody tr:hover { background:rgba(56,189,248,0.07); }
+    .cq-table .cq-comm { font-weight:800; color:#22c55e; }
+    .cq-table .cq-comm.zero { color:var(--muted); font-weight:600; }
+    .cq-table tfoot td { font-weight:800; border-top:2px solid var(--border); background:var(--tertiary); }
+    .cq-rank { display:inline-flex; width:20px; height:20px; border-radius:50%; background:var(--grad); color:#fff; font-size:10px; font-weight:700; align-items:center; justify-content:center; margin-right:6px; }
+    .cq-wrap { max-height:52vh; overflow:auto; border:1px solid var(--border); border-radius:12px; }
+    body.light .cq-table .cq-comm { color:#15803d; }
 
   </style>
 </head>
@@ -444,18 +461,21 @@
         <div class="fg"><label>เลือกเซลล์ (ดึงยอดอัตโนมัติ)</label><select id="commSeller" onchange="onCommSellerPick()"><option value="">— กรอกเอง —</option></select></div>
       </div>
 
-      <!-- ===== QUICK PANEL ===== -->
+      <!-- ===== QUICK PANEL — commission for EVERYONE ===== -->
       <div id="commQuickPanel">
-        <div class="comm-grid">
-          <div class="fg"><label>ยอดขาย Shopee 🛒</label><input type="number" id="qShopee" placeholder="0" oninput="calcQuick()"></div>
-          <div class="fg"><label>ยอดขาย Lazada 🛍️</label><input type="number" id="qLazada" placeholder="0" oninput="calcQuick()"></div>
+        <div class="comm-grid" style="grid-template-columns:1fr 1fr;align-items:end;">
+          <div class="fg"><label>อัตราค่าธรรมเนียม (% ของ Shopee+Lazada)</label><input type="number" id="qFeeRate" value="30" step="1" oninput="calcQuickAll()"></div>
+          <div class="fg"><label>ประเภทขั้นบันได</label>
+            <select id="qRole" onchange="calcQuickAll()">
+              <option value="staff">พนักงาน</option>
+              <option value="manager">ผู้จัดการ</option>
+            </select>
+          </div>
         </div>
-        <p class="hint" style="font-size:12px;color:var(--muted);margin:2px 0 12px;">ค่าธรรมเนียม = 30% ของ (ยอดขาย Shopee + Lazada) · ปรับ % ได้ด้านล่าง</p>
-        <div class="comm-grid">
-          <div class="fg"><label>อัตราค่าธรรมเนียม (%)</label><input type="number" id="qFeeRate" value="30" step="1" oninput="calcQuick()"></div>
-          <div class="fg"><label>กำไรสุทธิ (ถ้ามี · ไว้คิดกำไรหลังหัก)</label><input type="number" id="qNet" placeholder="0" oninput="calcQuick()"></div>
-        </div>
-        <div id="commQuickResult" class="comm-result"></div>
+        <p class="hint" style="font-size:12px;color:var(--muted);margin:2px 0 12px;">
+          คำนวณคอมให้ <b>ทุกคน</b> อัตโนมัติ · กำไรหลังหัก = กำไรสุทธิ − โฆษณา 60% − ค่าธรรมเนียม (<span id="qRateLbl">30</span>% ของ Shopee+Lazada) − กล่อง − ส่ง (กล่อง/ส่ง = 0) · แล้วคิดคอมขั้นบันได
+        </p>
+        <div id="commQuickResult"></div>
       </div>
 
       <!-- ===== STEP PANEL (existing ladder calc) ===== -->
@@ -1358,18 +1378,20 @@
       document.getElementById('commStepPanel').style.display = t==='step' ? 'block' : 'none';
       document.getElementById('commTabQuick').classList.toggle('active', t==='quick');
       document.getElementById('commTabStep').classList.toggle('active', t==='step');
-      if (t==='quick') calcQuick(); else calcComm();
+      // quick tab shows an everyone-table → widen the modal; step tab is narrow
+      document.getElementById('commModal').classList.toggle('wide', t==='quick');
+      if (t==='quick') calcQuickAll(); else calcComm();
     }
 
     function openCommission() {
-      // populate branch dropdown
+      // populate branch dropdown (ทุกสาขา = compute for everyone)
       const bsel = document.getElementById('commBranch');
-      bsel.innerHTML = '<option value="">— เลือกสาขา —</option>';
+      bsel.innerHTML = '<option value="">ทุกสาขา</option>';
       const usedBranches = [...new Set(monthRows.map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'th'));
       (usedBranches.length?usedBranches:branches).forEach(b => bsel.insertAdjacentHTML('beforeend', `<option value="${b}">${b}</option>`));
       document.getElementById('commSeller').innerHTML = '<option value="">— กรอกเอง —</option>';
       commSourceRows = [];
-      switchCommTab('quick');  // default to the quick calculator
+      switchCommTab('quick');  // default to the everyone calculator
       document.getElementById('commModal').classList.add('on');
     }
     function closeComm() { document.getElementById('commModal').classList.remove('on'); }
@@ -1382,45 +1404,76 @@
       commSourceRows = monthRows.filter(r => !branch || r.branch===branch)
                                 .sort((a,b)=>a.employeeName.localeCompare(b.employeeName,'th'));
       commSourceRows.forEach((r,i) => sel.insertAdjacentHTML('beforeend', `<option value="${i}">${r.employeeName}</option>`));
+      // changing the branch also refilters the everyone-table
+      if (commTab==='quick') calcQuickAll();
     }
-    // when a seller is picked, fill BOTH panels
+    // when a seller is picked, fill the STEP panel (quick tab shows everyone, no pick needed)
     function onCommSellerPick() {
       const idx = document.getElementById('commSeller').value;
       if (idx === '') return;
       const r = commSourceRows[+idx];
       if (!r) return;
-      // step panel
       document.getElementById('commNet').value = r.netProfit || 0;
       document.getElementById('commAds').value = r.totalAdsCost || 0;
       document.getElementById('commFee').value = feeForEmp(r.branch, r.employeeName) || 0;
-      // quick panel: pull Shopee + Lazada sales and net
-      document.getElementById('qShopee').value = r.salesShopee || 0;
-      document.getElementById('qLazada').value = r.salesLazada || 0;
-      document.getElementById('qNet').value = (r.netProfit||0) - (r.totalAdsCost||0);
-      if (commTab==='quick') calcQuick(); else calcComm();
+      // picking a seller is a step-tab action → jump to the step tab and calc
+      if (commTab!=='step') switchCommTab('step'); else calcComm();
     }
     // kept for backward compatibility
     function fillCommFromSeller() { onCommSellerPick(); }
 
-    // ---- QUICK commission: fee = 30% of (Shopee + Lazada) ----
-    function calcQuick() {
-      const shopee = parseFloat(document.getElementById('qShopee').value) || 0;
-      const lazada = parseFloat(document.getElementById('qLazada').value) || 0;
+    // ---- QUICK commission for EVERYONE: fee = rate% of (Shopee+Lazada), then ladder ----
+    function calcQuickAll() {
       const rate = (parseFloat(document.getElementById('qFeeRate').value) || 0) / 100;
-      const net = parseFloat(document.getElementById('qNet').value) || 0;
-      const base = shopee + lazada;
-      const fee = base * rate;
-      const netAfterFee = net - fee;
-      let html = '';
-      html += `<div class="comm-line"><span>ยอดขาย Shopee 🛒</span><span>${fmt(shopee)}</span></div>`;
-      html += `<div class="comm-line"><span>ยอดขาย Lazada 🛍️</span><span>${fmt(lazada)}</span></div>`;
-      html += `<div class="comm-line total"><span>รวม Shopee + Lazada</span><span>${fmt(base)}</span></div>`;
-      html += `<div class="comm-fee-badge"><span class="lbl">ค่าธรรมเนียม ${(rate*100).toFixed(0)}% ของ ${fmt(base)}</span><span class="amt">${fmt(fee)} ฿</span></div>`;
-      if (net !== 0) {
-        html += `<div class="comm-line"><span>กำไรสุทธิ (ก่อนหักธรรมเนียม)</span><span>${fmt(net)}</span></div>`;
-        html += `<div class="comm-line sub"><span>− ค่าธรรมเนียม</span><span>− ${fmt(fee)}</span></div>`;
-        html += `<div class="comm-adj"><span>= กำไรหลังหักค่าธรรมเนียม</span><span>${fmt(netAfterFee)}</span></div>`;
-      }
+      const isMgr = document.getElementById('qRole').value === 'manager';
+      const branch = document.getElementById('commBranch').value;
+      const lbl = document.getElementById('qRateLbl'); if(lbl) lbl.textContent = (rate*100).toFixed(0);
+
+      let rows = monthRows.filter(r => !branch || r.branch===branch);
+      // compute per person
+      const calc = rows.map(r => {
+        const shopee = r.salesShopee||0, lazada = r.salesLazada||0;
+        const net = r.netProfit||0;          // กำไรสุทธิที่กรอก (ยอดขาย − ต้นทุน)
+        const ads = r.totalAdsCost||0;
+        const fee = (shopee + lazada) * rate;
+        const res = calcCommission(net, ads, fee, 0, 0, isMgr);  // box=0, ship=0
+        return { name:r.employeeName, branch:r.branch, shopee, lazada, fee,
+                 ads60:res.ads60, adjusted:res.adjustedProfit, commission:res.totalCommission };
+      }).sort((a,b)=> b.commission - a.commission);
+
+      if (!calc.length) { document.getElementById('commQuickResult').innerHTML = '<div class="empty" style="padding:24px;">ไม่มีข้อมูลในเดือนนี้</div>'; return; }
+
+      const tot = calc.reduce((t,x)=>{ t.shopee+=x.shopee; t.lazada+=x.lazada; t.fee+=x.fee; t.commission+=x.commission; return t; },
+        {shopee:0,lazada:0,fee:0,commission:0});
+      const earners = calc.filter(x=>x.commission>0).length;
+
+      let html = `<div class="cq-sum">
+        <div class="cq-s"><div class="v">${calc.length}</div><div class="l">จำนวนเซลล์</div></div>
+        <div class="cq-s"><div class="v">${earners}</div><div class="l">คนที่ได้คอม</div></div>
+        <div class="cq-s"><div class="v">${fmt(tot.fee)}</div><div class="l">ค่าธรรมเนียมรวม (${(rate*100).toFixed(0)}%)</div></div>
+        <div class="cq-s"><div class="v" style="color:#22c55e">${fmt(tot.commission)}</div><div class="l">คอมมิชชั่นรวมทั้งหมด</div></div>
+      </div>`;
+
+      html += `<div class="cq-wrap"><table class="cq-table"><thead><tr>
+        <th class="l">เซลล์</th><th>Shopee</th><th>Lazada</th>
+        <th>ค่าธรรมเนียม ${(rate*100).toFixed(0)}%</th><th>โฆษณา 60%</th>
+        <th>กำไรหลังหัก</th><th>คอมมิชชั่น</th>
+      </tr></thead><tbody>`;
+      calc.forEach((x,i) => {
+        html += `<tr>
+          <td class="l"><span class="cq-rank">${i+1}</span>${x.name} <span style="color:var(--muted);font-size:11px;">· ${x.branch}</span></td>
+          <td>${fmt(x.shopee)}</td><td>${fmt(x.lazada)}</td>
+          <td>${fmt(x.fee)}</td><td>${fmt(x.ads60)}</td>
+          <td style="color:${x.adjusted>=0?'var(--text)':'#ef4444'}">${fmt(x.adjusted)}</td>
+          <td class="cq-comm ${x.commission>0?'':'zero'}">${x.commission>0?fmt(x.commission):'—'}</td>
+        </tr>`;
+      });
+      html += `</tbody><tfoot><tr>
+        <td class="l">รวมทั้งหมด</td>
+        <td>${fmt(tot.shopee)}</td><td>${fmt(tot.lazada)}</td>
+        <td>${fmt(tot.fee)}</td><td></td><td></td>
+        <td class="cq-comm">${fmt(tot.commission)}</td>
+      </tr></tfoot></table></div>`;
       document.getElementById('commQuickResult').innerHTML = html;
     }
 
