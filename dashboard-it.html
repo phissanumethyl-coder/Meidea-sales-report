@@ -14,14 +14,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg:#0b1120; --bg2:#0f172a;
-      --card:rgba(255,255,255,0.04); --card-solid:#131b2e; --tertiary:rgba(255,255,255,0.05);
-      --text:#e8eefc; --muted:#94a3b8; --border:rgba(255,255,255,0.09);
-      --blue:#38bdf8; --sky:#0ea5e9; --grad:linear-gradient(135deg,#3b82f6 0%,#06b6d4 100%);
+      --bg:#0a0f1e; --bg2:#0f172a;
+      --card:rgba(22,31,51,0.72); --card-solid:#141d33; --tertiary:rgba(255,255,255,0.055);
+      --text:#eaf0fc; --muted:#93a3bd; --border:rgba(148,174,255,0.12);
+      --blue:#5cc8ff; --sky:#0ea5e9; --grad:linear-gradient(135deg,#4f7cff 0%,#22d3ee 100%);
       --green:#34d399; --red:#f87171; --amber:#fbbf24;
       --shopee:#ff6b3d; --lazada:#a78bfa; --facebook:#60a5fa; --lineoa:#34d399;
-      --r:18px; --rs:11px; --shadow:0 8px 30px rgba(0,0,0,0.35);
-      --glow:0 0 0 1px rgba(56,189,248,0.25), 0 10px 40px rgba(14,165,233,0.18);
+      --r:20px; --rs:12px; --shadow:0 10px 34px rgba(0,0,0,0.38);
+      --glow:0 0 0 1px rgba(92,200,255,0.28), 0 16px 48px rgba(79,124,255,0.22);
     }
     *{ box-sizing:border-box; }
     html { overflow-y:scroll; scroll-behavior:smooth; }
@@ -42,7 +42,7 @@
     .live-dot { width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 0 0 rgba(52,211,153,0.7); animation:liveping 1.8s ease-in-out infinite; display:inline-block; }
     @keyframes liveping { 0%{ box-shadow:0 0 0 0 rgba(52,211,153,0.6);} 70%{ box-shadow:0 0 0 7px rgba(52,211,153,0);} 100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);} }
     .wrap { max-width:1400px; margin:0 auto; padding:24px; position:relative; z-index:1; }
-    .filters { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; margin-bottom:24px; display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; box-shadow:var(--shadow); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+    .filters { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; margin-bottom:24px; display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; box-shadow:var(--shadow); }
     .fg { display:flex; flex-direction:column; gap:6px; }
     .fg label { font-size:12px; font-weight:600; color:var(--muted); }
     .fg input, .fg select { padding:10px 14px; border:1px solid var(--border); border-radius:var(--rs); font-family:'Kanit',sans-serif; font-size:14px; background:rgba(255,255,255,0.06); color:var(--text); transition:border-color .2s, box-shadow .2s; }
@@ -68,7 +68,7 @@
     .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:18px; margin-bottom:32px; }
     .cards-center { display:flex; flex-wrap:wrap; justify-content:center; gap:18px; margin-bottom:24px; }
     .cards-center > * { flex:1 1 300px; max-width:400px; }
-    .mcard { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); transition:transform .2s, box-shadow .25s, border-color .25s; position:relative; overflow:hidden; }
+    .mcard { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); transition:transform .2s, box-shadow .25s, border-color .25s; position:relative; overflow:hidden; }
     .mcard::after { content:''; position:absolute; inset:0; border-radius:var(--r); padding:1px; background:linear-gradient(135deg,rgba(56,189,248,0.4),transparent 40%); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:0; transition:opacity .25s; pointer-events:none; }
     .mcard:hover { transform:translateY(-4px); box-shadow:var(--glow); }
     .mcard:hover::after { opacity:1; }
@@ -124,7 +124,7 @@
     .loading { text-align:center; padding:50px; }
     .spinner { width:42px; height:42px; border:3px solid var(--border); border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; box-shadow:0 0 20px rgba(56,189,248,0.3); }
     @keyframes spin { to { transform:rotate(360deg); } }
-    .ccard { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); transition:transform .2s, box-shadow .25s; }
+    .ccard { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); transition:transform .2s, box-shadow .25s; }
     .ccard:hover { transform:translateY(-4px); box-shadow:var(--glow); }
     .ccard-title { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:4px; color:var(--muted); }
     .ccard-big { font-size:26px; font-weight:800; }
@@ -140,12 +140,12 @@
     .plat-line .pl-vl { font-weight:600; }
 
     /* fee editor / target box */
-    .fee-box { background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(6,182,212,0.06)); border:1px solid var(--border); border-radius:var(--r); padding:18px 22px; margin-bottom:32px; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); box-shadow:var(--shadow); }
+    .fee-box { background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(6,182,212,0.06)); border:1px solid var(--border); border-radius:var(--r); padding:18px 22px; margin-bottom:32px; box-shadow:var(--shadow); }
     .fee-box h3 { font-size:16px; color:var(--blue); margin-bottom:12px; }
     .fee-row { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
 
     /* seller progress section */
-    .seller-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:24px; box-shadow:var(--shadow); margin-bottom:40px; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+    .seller-panel { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:24px; box-shadow:var(--shadow); margin-bottom:40px; }
     .seller-head { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-bottom:20px; }
     .scard { border:1px solid var(--border); border-radius:var(--r); padding:0; margin-bottom:16px; overflow:hidden; box-shadow:var(--shadow); background:var(--card-solid); transition:transform .2s, box-shadow .25s; }
     .scard:hover { transform:translateY(-3px); box-shadow:var(--glow); }
@@ -212,7 +212,7 @@
     @keyframes tgtGlow { 0%,100%{ box-shadow:0 0 0 0 rgba(52,211,153,0); } 50%{ box-shadow:0 0 14px 2px rgba(52,211,153,0.6); } }
     /* KPI hero row */
     .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:28px; }
-    .kpi { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; box-shadow:var(--shadow); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); transition:transform .2s, box-shadow .25s; }
+    .kpi { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; box-shadow:var(--shadow); transition:transform .2s, box-shadow .25s; }
     .kpi:hover { transform:translateY(-4px); box-shadow:var(--glow); }
     .kpi-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
     .kpi-label { font-size:13px; color:var(--muted); font-weight:600; }
@@ -232,7 +232,7 @@
     .alert.good { background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.35); color:#6ee7b7; }
     .alert .a-ic { font-size:18px; }
     /* compare 2 months */
-    .cmp-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:0; border:1px solid var(--border); border-radius:var(--r); overflow:hidden; background:var(--card); backdrop-filter:blur(7px); }
+    .cmp-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:0; border:1px solid var(--border); border-radius:var(--r); overflow:hidden; background:var(--card); }
     .cmp-grid > div { padding:13px 16px; border-bottom:1px solid var(--border); font-size:13.5px; display:flex; align-items:center; }
     .cmp-grid .cmp-h { background:linear-gradient(135deg,rgba(59,130,246,0.14),transparent); font-weight:700; color:var(--text); font-size:13px; }
     .cmp-grid .cmp-lb { color:var(--muted); font-weight:600; justify-content:flex-start; }
@@ -324,6 +324,35 @@
     .cq-wrap { max-height:52vh; overflow:auto; border:1px solid var(--border); border-radius:12px; }
     body.light .cq-table .cq-comm { color:#15803d; }
 
+    /* ===== modern polish pass ===== */
+    .kpi-val, .mcard-total, .ccard-big, .mb-value, .cq-table td, .cq-sum .cq-s .v,
+    .comm-total-badge .amt, .tgt-nums { font-variant-numeric:tabular-nums; }
+    .mcard, .ccard, .kpi, .scard, .watch-card { transition:transform .18s cubic-bezier(.22,1,.36,1), box-shadow .22s, border-color .22s; }
+    .mcard:hover, .ccard:hover, .kpi:hover { transform:translateY(-3px); }
+    .section-title { letter-spacing:.2px; }
+    .section-title::before { box-shadow:0 0 14px rgba(92,200,255,0.55); }
+    .btn-outline { border-radius:999px; }
+    .topbar .btn-sm { padding:8px 15px; }
+    .kpi-val { font-size:30px; letter-spacing:.2px; }
+    .kpi-ic { box-shadow:0 6px 16px rgba(0,0,0,.28); }
+    .cq-wrap::-webkit-scrollbar, .modal-bx::-webkit-scrollbar { width:10px; height:10px; }
+    .cq-wrap::-webkit-scrollbar-thumb, .modal-bx::-webkit-scrollbar-thumb { background:rgba(148,174,255,0.25); border-radius:999px; }
+    .cq-wrap::-webkit-scrollbar-track, .modal-bx::-webkit-scrollbar-track { background:transparent; }
+    .comm-pick3 { grid-template-columns:repeat(3,1fr); }
+    @media(max-width:640px){ .comm-pick3 { grid-template-columns:1fr; } }
+    .modal-bx { border-radius:22px; }
+    #commModal .modal-hd h3 { font-size:19px; font-weight:700; }
+    .comm-tabs { gap:6px; }
+    .comm-tab.active { box-shadow:0 6px 18px rgba(79,124,255,0.42); }
+    .cq-table tbody tr:nth-child(even){ background:rgba(255,255,255,0.02); }
+    .cq-table .cq-comm { font-size:14px; }
+    .cq-sum .cq-s { border-radius:14px; }
+    .btn-primary { box-shadow:0 8px 22px rgba(79,124,255,0.42); }
+    .btn-primary:hover { box-shadow:0 10px 30px rgba(79,124,255,0.6); }
+    /* light-mode needs a real surface now that backdrop-blur is gone */
+    body.light { --card:#ffffff; --tertiary:#f1f5f9; --border:#e4e9f3; }
+    body.light .filters, body.light .mcard, body.light .ccard, body.light .kpi,
+    body.light .seller-panel, body.light .scard, body.light .cmp-grid { background:#ffffff; }
   </style>
 </head>
 <body>
@@ -455,10 +484,11 @@
         <button class="comm-tab" id="commTabStep" onclick="switchCommTab('step')">📊 ขั้นบันได</button>
       </div>
 
-      <!-- shared picker -->
-      <div class="comm-grid" style="margin-bottom:14px;">
-        <div class="fg"><label>เลือกสาขา</label><select id="commBranch" onchange="fillCommSellers()"><option value="">— เลือกสาขา —</option></select></div>
-        <div class="fg"><label>เลือกเซลล์ (ดึงยอดอัตโนมัติ)</label><select id="commSeller" onchange="onCommSellerPick()"><option value="">— กรอกเอง —</option></select></div>
+      <!-- shared picker: month + branch + seller (all inside the modal) -->
+      <div class="comm-grid comm-pick3" style="margin-bottom:14px;">
+        <div class="fg"><label>📅 เดือน</label><input type="month" id="commMonth" onchange="loadCommMonth()"></div>
+        <div class="fg"><label>🏢 สาขา</label><select id="commBranch" onchange="fillCommSellers()"><option value="">ทุกสาขา</option></select></div>
+        <div class="fg"><label>👤 เลือกเซลล์ (โหมดขั้นบันได)</label><select id="commSeller" onchange="onCommSellerPick()"><option value="">— กรอกเอง —</option></select></div>
       </div>
 
       <!-- ===== QUICK PANEL — commission for EVERYONE ===== -->
@@ -580,19 +610,26 @@
     // in-memory cache so each month is fetched from Firestore at most once per
     // session (renderTrend/renderCompare/reload used to re-fetch the same
     // months repeatedly — the main source of lag)
-    const _monthCache = {};
-    function invalidateMonthCache(month){ if(month) delete _monthCache[month]; else Object.keys(_monthCache).forEach(k=>delete _monthCache[k]); }
-    async function fetchMonthRows(month) {
-      if (_monthCache[month]) return _monthCache[month];
-      // bound the query to just this month (>= first day, <= last day) instead
-      // of scanning the entire history up to the month
+    // ONE raw fetch per month (bounded + cached). Both the month-end rows and the
+    // daily records are derived from this, so a month hits Firestore just once.
+    const _rawCache = {};
+    function invalidateMonthCache(month){ if(month){ delete _rawCache[month]; delete _monthCache[month]; } else { Object.keys(_rawCache).forEach(k=>delete _rawCache[k]); Object.keys(_monthCache).forEach(k=>delete _monthCache[k]); } }
+    async function fetchMonthRaw(month) {
+      if (_rawCache[month]) return _rawCache[month];
       const snap = await db.collection('it_sales')
         .where('date','>=', month + '-01')
         .where('date','<=', month + '-31').get();
+      const all = [];
+      snap.forEach(doc => { const s = doc.data(); if (s.date.slice(0,7)===month) all.push(s); });
+      _rawCache[month] = all;
+      return all;
+    }
+    const _monthCache = {};
+    async function fetchMonthRows(month) {
+      if (_monthCache[month]) return _monthCache[month];
+      const all = await fetchMonthRaw(month);
       const latest = {};
-      snap.forEach(doc => {
-        const s = doc.data();
-        if (s.date.slice(0,7) !== month) return;
+      all.forEach(s => {
         const k = s.branch + '||' + s.employeeName;
         if (!latest[k] || s.date > latest[k].date) latest[k] = s;
       });
@@ -605,25 +642,15 @@
     let targetMap = {};   // branch -> target sales (selected month)
     let dailyRecords = {};  // "branch||emp" -> [daily docs sorted by date] (for the selected month)
 
-    // cache the full per-day rows of a month so repeated opens don't re-scan Firestore
-    const _dailyCache = {};
-    function invalidateDailyCache(month){ if(month) delete _dailyCache[month]; else Object.keys(_dailyCache).forEach(k=>delete _dailyCache[k]); }
+    // daily records are built from the same cached raw fetch — no extra query
     async function fetchDailyRecords(month) {
-      if (_dailyCache[month]) { dailyRecords = _dailyCache[month]; return; }
       dailyRecords = {};
-      // bound the query to just this month (>= first day, <= last day) instead of
-      // scanning the entire it_sales history every load — the main source of lag
-      const snap = await db.collection('it_sales')
-        .where('date','>=', month + '-01')
-        .where('date','<=', month + '-31').get();
-      snap.forEach(doc => {
-        const s = doc.data();
-        if (s.date.slice(0,7) !== month) return;
+      const all = await fetchMonthRaw(month);
+      all.forEach(s => {
         const k = s.branch + '||' + s.employeeName;
         (dailyRecords[k] = dailyRecords[k] || []).push(s);
       });
       Object.values(dailyRecords).forEach(arr => arr.sort((a,b)=>a.date.localeCompare(b.date)));
-      _dailyCache[month] = dailyRecords;
     }
 
     function rerender() {
@@ -641,37 +668,33 @@
         // re-read the freshest data (historical months stay cached)
         invalidateMonthCache(month);
         invalidateMonthCache(prevMonthStr(month));
-        invalidateDailyCache(month);
-        monthRows = await fetchMonthRows(month);
-        prevMonthRows = await fetchMonthRows(prevMonthStr(month));
-        await fetchDailyRecords(month);
 
-        // fetch fees for the month
+        // run the independent fetches in parallel instead of one-after-another
         feeData = {};
         feeByNamePlat = {};
-        try {
-          const fSnap = await db.collection('it_fees').where('month','==',month).get();
-          fSnap.forEach(d => {
-            const x = d.data();
-            if (x.employeeName && x.platform) {
-              // legacy dashboard format (branch known)
-              feeData[feeKey(x.branch, x.employeeName, x.platform)] = x.fee||0;
-              feeByNamePlat[x.employeeName + '||' + x.platform] = x.fee||0;
-            } else if (x.name && x.platform) {
-              // MEIDEA Sales Report format (name + platform, no branch)
-              feeByNamePlat[x.name + '||' + x.platform] = x.fee||0;
-            } else if (x.branch) {
-              feeData[feeKey(x.branch, '(รวมสาขาเดิม)', 'รวม')] = x.fee||0;
-            }
-          });
-        } catch(e){ console.warn('fees', e); }
-
-        // fetch targets for the month
         targetMap = {};
-        try {
-          const tSnap = await db.collection('it_targets').where('month','==',month).get();
-          tSnap.forEach(d => { const x=d.data(); targetMap[x.branch] = x.target||0; });
-        } catch(e){ console.warn('targets', e); }
+        const [mRows, pRows, fSnap, tSnap] = await Promise.all([
+          fetchMonthRows(month),
+          fetchMonthRows(prevMonthStr(month)),
+          db.collection('it_fees').where('month','==',month).get().catch(e=>{console.warn('fees',e);return null;}),
+          db.collection('it_targets').where('month','==',month).get().catch(e=>{console.warn('targets',e);return null;})
+        ]);
+        monthRows = mRows;
+        prevMonthRows = pRows;
+        await fetchDailyRecords(month);  // reuses the cached raw fetch — no new query
+
+        if (fSnap) fSnap.forEach(d => {
+          const x = d.data();
+          if (x.employeeName && x.platform) {
+            feeData[feeKey(x.branch, x.employeeName, x.platform)] = x.fee||0;
+            feeByNamePlat[x.employeeName + '||' + x.platform] = x.fee||0;
+          } else if (x.name && x.platform) {
+            feeByNamePlat[x.name + '||' + x.platform] = x.fee||0;
+          } else if (x.branch) {
+            feeData[feeKey(x.branch, '(รวมสาขาเดิม)', 'รวม')] = x.fee||0;
+          }
+        });
+        if (tSnap) tSnap.forEach(d => { const x=d.data(); targetMap[x.branch] = x.target||0; });
 
         // default the compare pickers: selected month vs previous month
         const cA=document.getElementById('cmpA'), cB=document.getElementById('cmpB');
@@ -1383,25 +1406,48 @@
       if (t==='quick') calcQuickAll(); else calcComm();
     }
 
+    let commRows = [];   // data for the month selected INSIDE the modal
+
     function openCommission() {
-      // populate branch dropdown (ทุกสาขา = compute for everyone)
-      const bsel = document.getElementById('commBranch');
-      bsel.innerHTML = '<option value="">ทุกสาขา</option>';
-      const usedBranches = [...new Set(monthRows.map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'th'));
-      (usedBranches.length?usedBranches:branches).forEach(b => bsel.insertAdjacentHTML('beforeend', `<option value="${b}">${b}</option>`));
-      document.getElementById('commSeller').innerHTML = '<option value="">— กรอกเอง —</option>';
-      commSourceRows = [];
+      // default the modal's month to the dashboard's current month
+      const cm = document.getElementById('commMonth');
+      if (!cm.value) cm.value = document.getElementById('fMonth').value || currentMonth();
       switchCommTab('quick');  // default to the everyone calculator
       document.getElementById('commModal').classList.add('on');
+      loadCommMonth();  // fetch that month's rows + render
     }
     function closeComm() { document.getElementById('commModal').classList.remove('on'); }
+
+    // fetch the selected month's rows (cached) and rebuild the branch list + results
+    async function loadCommMonth() {
+      const month = document.getElementById('commMonth').value;
+      const res = document.getElementById('commQuickResult');
+      if (!month) return;
+      // if it's the already-loaded dashboard month, reuse monthRows (no fetch)
+      if (month === document.getElementById('fMonth').value && monthRows.length) {
+        commRows = monthRows.slice();
+      } else {
+        if (res) res.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+        try { commRows = await fetchMonthRows(month); }
+        catch(e){ console.error(e); if(res) res.innerHTML='<div class="empty" style="color:var(--red)">โหลดข้อมูลเดือนนี้ไม่สำเร็จ</div>'; return; }
+      }
+      // rebuild branch dropdown from this month's data
+      const bsel = document.getElementById('commBranch');
+      const keep = bsel.value;
+      bsel.innerHTML = '<option value="">ทุกสาขา</option>';
+      const usedBranches = [...new Set(commRows.map(r=>r.branch))].sort((a,b)=>a.localeCompare(b,'th'));
+      (usedBranches.length?usedBranches:branches).forEach(b => bsel.insertAdjacentHTML('beforeend', `<option value="${b}">${b}</option>`));
+      if ([...bsel.options].some(o=>o.value===keep)) bsel.value = keep;
+      fillCommSellers();
+      if (commTab==='quick') calcQuickAll(); else calcComm();
+    }
 
     let commSourceRows = [];
     function fillCommSellers() {
       const branch = document.getElementById('commBranch').value;
       const sel = document.getElementById('commSeller');
       sel.innerHTML = '<option value="">— กรอกเอง —</option>';
-      commSourceRows = monthRows.filter(r => !branch || r.branch===branch)
+      commSourceRows = commRows.filter(r => !branch || r.branch===branch)
                                 .sort((a,b)=>a.employeeName.localeCompare(b.employeeName,'th'));
       commSourceRows.forEach((r,i) => sel.insertAdjacentHTML('beforeend', `<option value="${i}">${r.employeeName}</option>`));
       // changing the branch also refilters the everyone-table
@@ -1429,7 +1475,7 @@
       const branch = document.getElementById('commBranch').value;
       const lbl = document.getElementById('qRateLbl'); if(lbl) lbl.textContent = (rate*100).toFixed(0);
 
-      let rows = monthRows.filter(r => !branch || r.branch===branch);
+      let rows = commRows.filter(r => !branch || r.branch===branch);
       // compute per person
       const calc = rows.map(r => {
         const shopee = r.salesShopee||0, lazada = r.salesLazada||0;
